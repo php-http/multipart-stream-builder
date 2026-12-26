@@ -110,6 +110,39 @@ class FunctionTest extends TestCase
         $this->assertTrue(false !== strpos($multipartStream, 'Content-Disposition: form-data; name="a-formname"'));
     }
 
+    public function testEscapesContentDispositionNameAndFilename()
+    {
+        $builder = new MultipartStreamBuilder();
+        $builder->addResource("field\"name\r\n\t\\\0\x7F", 'string', ['filename' => "/tmp/a\"b\r\nc\0\x7F.txt"]);
+
+        $multipartStream = (string) $builder->build();
+        $this->assertStringContainsString(
+            'Content-Disposition: form-data; name="field%22name%0D%0A%09%5C%00%7F"; filename="a%22b%0D%0Ac%00%7F.txt"',
+            $multipartStream
+        );
+
+        $builder = new MultipartStreamBuilder();
+        $builder->addResource('name\\', 'string', ['filename' => 'a.txt']);
+
+        $multipartStream = (string) $builder->build();
+        $this->assertStringContainsString(
+            'Content-Disposition: form-data; name="name%5C"; filename="a.txt"',
+            $multipartStream
+        );
+    }
+
+    public function testPreservesLiteralPercentInContentDisposition()
+    {
+        $builder = new MultipartStreamBuilder();
+        $builder->addResource('field%22', 'string', ['filename' => '100%.txt']);
+
+        $multipartStream = (string) $builder->build();
+        $this->assertStringContainsString(
+            'Content-Disposition: form-data; name="field%22"; filename="100%.txt"',
+            $multipartStream
+        );
+    }
+
     public function testAddResourceWithSameName()
     {
         $builder = new MultipartStreamBuilder();
