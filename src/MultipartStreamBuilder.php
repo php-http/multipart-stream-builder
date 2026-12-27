@@ -179,9 +179,9 @@ class MultipartStreamBuilder
 
         // Set a default content-disposition header if one was not provided
         if (!$this->hasHeader($headers, 'content-disposition')) {
-            $headers['Content-Disposition'] = sprintf('form-data; name="%s"', $name);
+            $headers['Content-Disposition'] = sprintf('form-data; name="%s"', $this->escapeContentDispositionValue((string) $name));
             if ($hasFilename) {
-                $headers['Content-Disposition'] .= sprintf('; filename="%s"', $this->basename($filename));
+                $headers['Content-Disposition'] .= sprintf('; filename="%s"', $this->escapeContentDispositionValue($this->basename($filename)));
             }
         }
 
@@ -191,6 +191,16 @@ class MultipartStreamBuilder
                 $headers['Content-Type'] = $type;
             }
         }
+    }
+
+    /**
+     * Escape control characters, quotes, and backslashes in a content-disposition parameter value.
+     */
+    private function escapeContentDispositionValue(string $value): string
+    {
+        return preg_replace_callback('/[\x00-\x1F\x7F"\\\\]/', static function (array $matches): string {
+            return sprintf('%%%02X', ord($matches[0]));
+        }, $value);
     }
 
     /**
