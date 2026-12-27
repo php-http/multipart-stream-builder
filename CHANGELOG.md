@@ -1,6 +1,6 @@
 # Change Log
 
-## 1.5.0 - unreleased
+## 1.5.0 - 2026-12-27
 
 - Security fix: escape quotes, backslashes, and control characters in Content-Disposition field and file names
 - Test with newer PHP versions up to 8.5
